@@ -28,10 +28,21 @@ router.post('/login', async (req, res) => {
 
 // Guardar resultado
 router.post('/resultado', async (req, res) => {
-    const { cedula, modo, clima, puntaje, calificacion, angulo, maniobras } = req.body;
+    const { cedula, modo, clima, puntaje, calificacion, angulo, maniobras, interrumpido } = req.body;
     const { data, error } = await supabase
         .from('resultados')
-        .insert([{ cedula, modo, clima, puntaje, calificacion, angulo, maniobras }]);
+        .insert([{ cedula, modo, clima, puntaje, calificacion, angulo, maniobras, interrumpido }])
+        .select();
+    if (error) return res.status(400).json({ error: error.message });
+    res.json({ ok: true, id: data[0].id });
+});
+
+// Guardar infraccion
+router.post('/infraccion', async (req, res) => {
+    const { resultado_id, tipo, descripcion, puntos_restados } = req.body;
+    const { data, error } = await supabase
+        .from('infracciones')
+        .insert([{ resultado_id, tipo, descripcion, puntos_restados }]);
     if (error) return res.status(400).json({ error: error.message });
     res.json({ ok: true });
 });
